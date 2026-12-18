@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gamedev-agent-skills.local/schemas/ui-layout.schema.json",
+  "title": "Game UI Layout & Asset Specification",
+  "description": "Schema for AI-assisted game UI layout review, AI asset generation, and Cocos Creator UI assembly (compatible with schemaVersion 1.1 and 1.2).",
+  "type": "object",
+  "required": ["schemaVersion", "meta", "canvas", "assets", "root"],
+  "additionalProperties": true,
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "enum": ["1.1", "1.2"]
+    },
+    "meta": {
+      "type": "object",
+      "required": ["name", "description", "conventions"],
+      "additionalProperties": true,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "sourceImage": { "type": "string" },
+        "styleGuide": { "type": "string", "default": "ui/<request-slug>/ui-style-guide.md" },
+        "conventions": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "designCoordinates": { "type": "string" },
+            "cocosCoordinates": { "type": "string" },
+            "drawOrder": { "type": "string" },
+            "screenAdaptation": { "type": "string" },
+            "textPolicy": { "type": "string" },
+            "reviewStatus": { "type": "string" }
+          }
+        }
+      }
+    },
+    "canvas": {
+      "type": "object",
+      "required": ["designWidth", "designHeight", "resolutionPolicy"],
+      "additionalProperties": true,
+      "properties": {
+        "designWidth": { "type": "number", "exclusiveMinimum": 0 },
+        "designHeight": { "type": "number", "exclusiveMinimum": 0 },
+        "resolutionPolicy": {
+          "type": "string",
+          "enum": ["FIXED_WIDTH", "FIXED_HEIGHT", "SHOW_ALL", "NO_BORDER", "EXACT_FIT"]
+        }
+      }
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/AssetSpec" }
+    },
+    "root": { "$ref": "#/$defs/UINode" }
+  },
+  "$defs": {
+    "Slice9": {
+      "type": "object",
+      "required": ["top", "bottom", "left", "right"],
+      "additionalProperties": false,
+      "properties": {
+        "top": { "type": "number", "minimum": 0 },
+        "bottom": { "type": "number", "minimum": 0 },
+        "left": { "type": "number", "minimum": 0 },
+        "right": { "type": "number", "minimum": 0 }
+      }
+    },
+    "AssetSpec": {
+      "type": "object",
+      "required": ["path", "width", "height"],
+      "additionalProperties": true,
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "category": {
+          "type": "string",
+          "enum": ["background", "prop", "character", "ui-panel", "ui-button", "icon", "badge", "effect"]
+        },
+        "alpha": {
+          "type": "boolean",
+          "description": "True if the generated asset must have a clean transparent alpha channel (false for opaque full-screen backgrounds)."
+        },
+        "fitMode": {
+          "type": "string",
+          "enum": ["stretch", "cover", "contain"]
+        },
+        "slice9": { "$ref": "#/$defs/Slice9" },
+        "stretchableCenter": {
+          "type": "boolean",
+          "description": "True when the 9-slice interior must stay clean/pattern-free for uniform stretching."
+        },
+        "visualSpec": {
+          "type": "string",
+          "description": "Detailed shape, material, color role, silhouette, and framing prompt specification for AI image generation."
+        },
+        "note": {
+          "type": "string",
+          "description": "Short human-readable description (v1.1 compatible)."
+        }
+      }
+    },
+    "Rect": {
+      "type": "object",
+      "required": ["x", "y", "width", "height"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number", "minimum": 0 },
+        "height": { "type": "number", "minimum": 0 }
+      }
+    },
+    "Padding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "top": { "type": "number" },
+        "bottom": { "type": "number" },
+        "left": { "type": "number" },
+        "right": { "type": "number" }
+      }
+    },
+    "UINode": {
+      "type": "object",
+      "required": ["id", "type", "rect", "cocos", "drawOrder"],
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": {
+          "type": "string",
+          "enum": ["container", "sprite", "button", "label"]
+        },
+        "rect": { "$ref": "#/$defs/Rect" },
+        "anchor": {
+          "type": "array",
+          "items": { "type": "number", "minimum": 0, "maximum": 1 },
+          "minItems": 2,
+          "maxItems": 2,
+          "default": [0.5, 0.5],
+          "description": "Cocos UITransform anchorPoint [ax, ay], bottom-left [0,0] to top-right [1,1]."
+        },
+        "cocos": {
+          "type": "object",
+          "required": ["position", "size"],
+          "additionalProperties": true,
+          "properties": {
+            "position": {
+              "type": "array",
+              "items": { "type": "number" },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "size": {
+              "type": "array",
+              "items": { "type": "number", "minimum": 0 },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "role": {
+          "type": "string",
+          "enum": ["static", "listItemTemplate", "samplePlaceholder"],
+          "default": "static"
+        },
+        "blockInput": {
+          "type": "boolean",
+          "description": "Maps to Cocos BlockInputEvents component (typical for modal backdrops)."
+        },
+        "fill": {
+          "type": "object",
+          "required": ["color", "opacity"],
+          "additionalProperties": false,
+          "properties": {
+            "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$" },
+            "opacity": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "safeArea": {
+          "type": "object",
+          "required": ["enabled"],
+          "additionalProperties": true,
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "symmetric": { "type": "boolean" }
+          }
+        },
+        "widget": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "left": { "type": "number" },
+            "right": { "type": "number" },
+            "top": { "type": "number" },
+            "bottom": { "type": "number" },
+            "horizontalCenter": { "type": "number" },
+            "verticalCenter": { "type": "number" }
+          }
+        },
+        "layout": {
+          "type": "object",
+          "required": ["type"],
+          "additionalProperties": true,
+          "properties": {
+            "type": { "type": "string", "enum": ["horizontal", "vertical", "grid"] },
+            "spacingX": { "type": "number" },
+            "spacingY": { "type": "number" },
+            "padding": { "$ref": "#/$defs/Padding" },
+            "align": { "type": "string" }
+          }
+        },
+        "sprite": {
+          "type": "object",
+          "required": ["assetId", "type", "sizeMode"],
+          "additionalProperties": true,
+          "properties": {
+            "assetId": { "type": "string", "minLength": 1 },
+            "type": { "type": "string", "enum": ["simple", "sliced"] },
+            "sizeMode": { "type": "string", "enum": ["custom", "trimmed", "raw"] },
+            "fitMode": { "type": "string", "enum": ["stretch", "cover", "contain"] }
+          }
+        },
+        "button": {
+          "type": "object",
+          "required": ["transition", "interactable"],
+          "additionalProperties": true,
+          "properties": {
+            "transition": { "type": "string", "enum": ["scale", "sprite", "color", "none"] },
+            "zoomScale": { "type": "number" },
+            "interactable": { "type": "boolean" },
+            "onClick": { "type": "string" },
+            "selectedAssetId": { "type": "string" },
+            "pressedAssetId": { "type": "string" },
+            "disabledMode": { "type": "string", "enum": ["grayscale", "opacity", "sprite"] },
+            "defaultSelected": { "type": "boolean" }
+          }
+        },
+        "label": {
+          "type": "object",
+          "required": ["text", "fontSize", "color", "horizontalAlign", "verticalAlign", "overflow", "fontFamily"],
+          "additionalProperties": true,
+          "properties": {
+            "text": { "type": "string" },
+            "fontSize": { "type": "number", "exclusiveMinimum": 0 },
+            "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$" },
+            "horizontalAlign": { "type": "string", "enum": ["left", "center", "right"] },
+            "verticalAlign": { "type": "string", "enum": ["top", "center", "bottom"] },
+            "overflow": { "type": "string", "enum": ["none", "clamp", "shrink", "resize_height"] },
+            "fontFamily": { "type": "string" },
+            "bold": { "type": "boolean" },
+            "lineHeight": { "type": "number", "exclusiveMinimum": 0 },
+            "outline": {
+              "type": "object",
+              "required": ["color", "width"],
+              "additionalProperties": false,
+              "properties": {
+                "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$" },
+                "width": { "type": "number", "minimum": 0 }
+              }
+            },
+            "shadow": {
+              "type": "object",
+              "required": ["color", "offsetX", "offsetY"],
+              "additionalProperties": false,
+              "properties": {
+                "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$" },
+                "offsetX": { "type": "number" },
+                "offsetY": { "type": "number" },
+                "blur": { "type": "number", "minimum": 0 }
+              }
+            }
+          }
+        },
+        "notes": { "type": "string" },
+        "siblingIndex": { "type": "integer", "minimum": 0 },
+        "drawOrder": { "type": "integer", "minimum": 0 },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/UINode" }
+        }
+      }
+    }
+  }
+}

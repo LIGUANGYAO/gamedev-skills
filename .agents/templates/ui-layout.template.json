@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "1.2",
+  "meta": {
+    "name": "界面名称",
+    "description": "竖版微信小游戏 UI 预审稿，待人工审核。",
+    "styleGuide": "ui/<request-slug>/ui-style-guide.md",
+    "sourceImage": "ui/<request-slug>/master-style-reference.png",
+    "conventions": {
+      "designCoordinates": "左上原点，Y 向下，设计像素。",
+      "cocosCoordinates": "父锚点为原点，Y 向上；祖先不缩放、不旋转。",
+      "drawOrder": "children 顺序从底到顶。",
+      "screenAdaptation": "750x1334, FIXED_WIDTH；SafeArea；右上保留 222x160 胶囊区；全屏背景 750x1680 含长屏出血。",
+      "textPolicy": "图标与底图不含文字；数量和 UI 文案用 Cocos Label。",
+      "reviewStatus": "待审核，未生成图片。"
+    }
+  },
+  "canvas": {
+    "designWidth": 750,
+    "designHeight": 1334,
+    "resolutionPolicy": "FIXED_WIDTH"
+  },
+  "assets": {
+    "scene_background": {
+      "path": "ui/<request-slug>/background.png",
+      "width": 750,
+      "height": 1680,
+      "category": "background",
+      "alpha": false,
+      "fitMode": "cover",
+      "visualSpec": "Full-screen background matching ui/<request-slug>/ui-style-guide.md, center 750x1334 holds main composition with 173px top/bottom bleed, no text."
+    },
+    "panel_card": {
+      "path": "ui/<request-slug>/panel-card.png",
+      "width": 512,
+      "height": 384,
+      "category": "ui-panel",
+      "alpha": true,
+      "slice9": { "top": 28, "bottom": 28, "left": 28, "right": 28 },
+      "stretchableCenter": true,
+      "visualSpec": "Rounded UI panel matching ui/<request-slug>/ui-style-guide.md, clean pattern-free center for 9-slice, no text, transparent alpha background."
+    },
+    "primary_button": {
+      "path": "ui/<request-slug>/primary-button.png",
+      "width": 160,
+      "height": 80,
+      "category": "ui-button",
+      "alpha": true,
+      "visualSpec": "Primary CTA button base matching ui/<request-slug>/ui-style-guide.md, no text, transparent alpha background."
+    },
+    "primary_button_selected": {
+      "path": "ui/<request-slug>/primary-button-selected.png",
+      "width": 160,
+      "height": 80,
+      "category": "ui-button",
+      "alpha": true,
+      "visualSpec": "Selected highlight state button base matching ui/<request-slug>/ui-style-guide.md, no text, transparent alpha background."
+    },
+    "sample_icon": {
+      "path": "ui/<request-slug>/sample-icon.png",
+      "width": 96,
+      "height": 96,
+      "category": "icon",
+      "alpha": true,
+      "visualSpec": "Single centered flat icon matching ui/<request-slug>/ui-style-guide.md, uniform stroke and corner radius, no text, transparent alpha background."
+    }
+  },
+  "root": {
+    "id": "ScreenRoot",
+    "type": "container",
+    "rect": { "x": 0, "y": 0, "width": 750, "height": 1334 },
+    "cocos": { "position": [0, 0], "size": [750, 1334] },
+    "drawOrder": 0,
+    "children": [
+      {
+        "id": "sceneBackground",
+        "type": "sprite",
+        "rect": { "x": 0, "y": 0, "width": 750, "height": 1334 },
+        "cocos": { "position": [0, 0], "size": [750, 1334] },
+        "widget": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+        "sprite": { "assetId": "scene_background", "type": "simple", "sizeMode": "custom", "fitMode": "cover" },
+        "siblingIndex": 0,
+        "drawOrder": 1
+      },
+      {
+        "id": "safeContent",
+        "type": "container",
+        "rect": { "x": 0, "y": 54, "width": 750, "height": 1260 },
+        "cocos": { "position": [0, -17], "size": [750, 1260] },
+        "safeArea": { "enabled": true, "symmetric": false },
+        "siblingIndex": 1,
+        "drawOrder": 2,
+        "children": [
+          {
+            "id": "mainPanel",
+            "type": "sprite",
+            "rect": { "x": 75, "y": 467, "width": 600, "height": 400 },
+            "cocos": { "position": [0, 17], "size": [600, 400] },
+            "widget": { "horizontalCenter": 0, "verticalCenter": 17 },
+            "sprite": { "assetId": "panel_card", "type": "sliced", "sizeMode": "custom" },
+            "siblingIndex": 0,
+            "drawOrder": 3,
+            "children": [
+              {
+                "id": "panelTitle",
+                "type": "label",
+                "rect": { "x": 175, "y": 491, "width": 400, "height": 40 },
+                "cocos": { "position": [0, 156], "size": [400, 40] },
+                "widget": { "horizontalCenter": 0, "top": 24 },
+                "label": {
+                  "text": "标题示例",
+                  "fontSize": 28,
+                  "color": "#F2F6FA",
+                  "horizontalAlign": "center",
+                  "verticalAlign": "center",
+                  "overflow": "shrink",
+                  "fontFamily": "default",
+                  "outline": { "color": "#1D2633", "width": 2 }
+                },
+                "siblingIndex": 0,
+                "drawOrder": 4
+              },
+              {
+                "id": "confirmButton",
+                "type": "button",
+                "rect": { "x": 295, "y": 755, "width": 160, "height": 80 },
+                "cocos": { "position": [0, -128], "size": [160, 80] },
+                "widget": { "horizontalCenter": 0, "bottom": 32 },
+                "sprite": { "assetId": "primary_button", "type": "simple", "sizeMode": "custom" },
+                "button": {
+                  "transition": "scale",
+                  "zoomScale": 0.94,
+                  "interactable": true,
+                  "onClick": "onConfirm",
+                  "selectedAssetId": "primary_button_selected",
+                  "disabledMode": "grayscale",
+                  "defaultSelected": false
+                },
+                "siblingIndex": 1,
+                "drawOrder": 5,
+                "children": [
+                  {
+                    "id": "confirmIcon",
+                    "type": "sprite",
+                    "rect": { "x": 315, "y": 775, "width": 40, "height": 40 },
+                    "cocos": { "position": [-40, 0], "size": [40, 40] },
+                    "sprite": { "assetId": "sample_icon", "type": "simple", "sizeMode": "custom" },
+                    "siblingIndex": 0,
+                    "drawOrder": 6
+                  },
+                  {
+                    "id": "confirmLabel",
+                    "type": "label",
+                    "rect": { "x": 363, "y": 775, "width": 76, "height": 40 },
+                    "cocos": { "position": [26, 0], "size": [76, 40] },
+                    "label": {
+                      "text": "确认",
+                      "fontSize": 24,
+                      "color": "#F2F6FA",
+                      "horizontalAlign": "center",
+                      "verticalAlign": "center",
+                      "overflow": "shrink",
+                      "fontFamily": "default"
+                    },
+                    "siblingIndex": 1,
+                    "drawOrder": 7
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
