@@ -4,7 +4,7 @@
 
 ## 0. 需求前访谈（Grill-Me 缺项追问）
 
-收到新的 UI 制作需求时，**先阅读用户描述与 `ui/<request-slug>/ui-style-guide.md`**，仅对尚未明确的决策点调用 `ask_question`（每次 1 题、首项标注 `(Recommended)`）逐个确认；若用户已明确全部细节或声明“按默认直接出”，则直接进入后续阶段。
+收到新的 UI 制作需求时，**先阅读用户描述与 `ui/<request-slug>/ui-style-guide.md`**，仅对尚未明确的决策点优先使用当前客户端的交互提问工具（如 `ask_question`），无此工具时直接以清晰选项文本（每次 1 题、首项标注 `(Recommended)`）逐个确认；若用户已明确全部细节或声明“按默认直接出”，则直接进入后续阶段。
 
 ### A. 项目级初始化项（仅 `ui/<request-slug>/ui-style-guide.md` 不存在或未锁定时追问，锁定后不再重复问）
 1. **平台与画布规格**：默认 Cocos Creator + 竖版微信小游戏 `750×1334` `FIXED_WIDTH`，右上预留 `222×160` 胶囊区，全屏背景 `750×1680` 出血。
@@ -21,12 +21,12 @@
 
 ### 阶段零：项目级总风格定稿（全项目仅一次）
 在项目内首次生成任何 UI 美术资源前，先检查 `ui/<request-slug>/ui-style-guide.md` 是否存在且状态为 **`已锁定`**：
-1. 若不存在或未锁定，基于模板 [ui-style-guide.template.md](file:///e:/work/gamedev-agent-skills/.agents/templates/ui-style-guide.template.md) 创建 `ui/<request-slug>/ui-style-guide.md`（明确色板 HEX、材质、光影方向、图标画风与禁用项）。
+1. 若不存在或未锁定，基于模板 [ui-style-guide.template.md](../templates/ui-style-guide.template.md) 创建 `ui/<request-slug>/ui-style-guide.md`（明确色板 HEX、材质、光影方向、图标画风与禁用项）。
 2. 生成 **1 张** 项目总风格参考图并保存至 `ui/<request-slug>/master-style-reference.png`（可用首个核心界面的整图构图作为总风格锚点）。
 3. 向用户展示 `ui/<request-slug>/ui-style-guide.md` 与 `master-style-reference.png` 并**停止等待确认**。仅在用户明确认可后，将状态更新为 `已锁定`，方可进入后续界面制作。
 
 ### 阶段一：布局预审（严禁生图）
-1. 基于公共布局模板 [ui-layout.template.json](file:///e:/work/gamedev-agent-skills/.agents/templates/ui-layout.template.json) 在该需求专属目录 `ui/<request-slug>/layout.json` 生成符合 `schemaVersion: "1.2"` 的布局文件。**每次需求的所有产出（`layout.json`、`layout-preview.png`、`assembled-preview.png` 及本次生成的全部组件图）必须严格隔离存放在该需求专属的 `ui/<request-slug>/` 目录下**，避免不同需求间交叉混淆；`meta.reviewStatus` 设为 `"待审核，未生成图片。"`。
+1. 基于公共布局模板 [ui-layout.template.json](../templates/ui-layout.template.json) 在该需求专属目录 `ui/<request-slug>/layout.json` 生成符合 `schemaVersion: "1.2"` 的布局文件。**每次需求的所有产出（`layout.json`、`layout-preview.png`、`assembled-preview.png` 及本次生成的全部组件图）必须严格隔离存放在该需求专属的 `ui/<request-slug>/` 目录下**，避免不同需求间交叉混淆；`meta.reviewStatus` 设为 `"待审核，未生成图片。"`。
 2. 运行校验（必须返回退出码 0）：
    ```bash
    python .agents/scripts/ui_layout_tool.py validate ui/<request-slug>/layout.json
@@ -57,7 +57,7 @@
    python .agents/scripts/ui_layout_tool.py qa ui/<request-slug>/layout.json --contact-sheet ui/<request-slug>/qa-edge-check.png
    python .agents/scripts/ui_layout_tool.py assemble ui/<request-slug>/layout.json --out ui/<request-slug>/assembled-preview.png
    ```
-   - 导出 `qa-edge-check.png` 后，Agent **必须用 `read_file` 逐一检视黑（`#000000`）、白（`#FFFFFF`）、绿（`#22C55E`）三列底色下的 `1:1` 边缘**，确认无白边、无黑边、无锯齿、无封闭孔洞残留。
+   - 导出 `qa-edge-check.png` 后，Agent **必须使用当前环境支持的图片查看工具（如 `read_file` / 视觉查看工具）逐一检视黑（`#000000`）、白（`#FFFFFF`）、绿（`#22C55E`）三列底色下的 `1:1` 边缘**，确认无白边、无黑边、无锯齿、无封闭孔洞残留。
    - **Cocos 图集打包（第六步）**：保留独立 RGBA PNG 原图，并打包除背景外的全部 UI 切图为 2 的幂次图集与 Cocos 清单：
      ```bash
      python .agents/scripts/ui_layout_tool.py atlas ui/<request-slug>/layout.json --out-png ui/<request-slug>/atlas.png --out-json ui/<request-slug>/cocos-atlas.json
@@ -87,7 +87,7 @@
 
 ### 2.1 UI 美术与布局防返工红线
 1. **胶囊防尖角红线**：凡两端为半圆的胶囊条（资源条、标题胶囊、单行聊天条），禁止用比例失调的 `sliced` 硬拉导致两端发尖；必须按显示宽高比 `2×` 出图（`type: "simple"`）。
-2. **核心框体禁止简陋代码画框**：除“极简纯平风”外，凡手绘卡通/国风/奇幻等风格，**头像框、底部主导航底座、特色卡片必须由 `image-generator` 参照参考图手绘产出**（保留拱顶、倒角与轮廓设计感），严禁用代码画简陋方角矩形敷衍。
+2. **核心框体禁止简陋代码画框**：除“极简纯平风”外，凡手绘卡通/国风/奇幻等风格，**头像框、底部主导航底座、特色卡片必须使用当前环境可用的生图工具/MCP（如 `image-generator` / `imagegen`）参照参考图手绘产出；若当前环境无生图工具，则输出符合本规范的完整生图 Prompt 等待用户回填图片**（保留拱顶、倒角与轮廓设计感），严禁用代码画简陋方角矩形敷衍。
 3. **侧边功能图标统一托底规范**：叠在复杂场景上的左右侧功能图标，默认配**比图标略小的半透明圆环底（如 `54×54` 垫在 `64×64` 图标下，让图标破框突出）+ 底部圆角文字胶囊**，禁止图标裸飘或底板大过图标。
 4. **收缩按钮语义与方向规范**：上下收起的面板，展开态按钮必须使用**向上箭头 `▲`**（收起态 `▼`）；左右收起用 `◀/▶`，严禁误用向右播放箭头 `▶`。
 5. **比例与接地规范**：场景中人物与建筑必须对齐背景地平线不悬空；无底部广告时底部主导航贴近 `SafeArea` 底边（离底 `16~24px`）；单行信息条高度保持紧凑（`32~38px`，上下留白 `4~6px`），底色通透不压暗。
@@ -118,7 +118,7 @@ CLEAN SURFACE: NO baked text, NO numbers, NO letters, NO watermark, NO checkerbo
 
 ## 3. 布局 JSON 规范（`schemaVersion: "1.1"` / `"1.2"`）
 
-生成任何 `layout.json` 时必须以公共模板 [ui-layout.template.json](file:///e:/work/gamedev-agent-skills/.agents/templates/ui-layout.template.json) 为起点，并严格遵循正式 Schema：[ui-layout.schema.json](file:///e:/work/gamedev-agent-skills/.agents/templates/ui-layout.schema.json)（向后兼容 `1.1`，推荐新界面使用 `1.2` 扩展字段以同时服务**AI 精准生图**与**Cocos 精准搭建**）。
+生成任何 `layout.json` 时必须以公共模板 [ui-layout.template.json](../templates/ui-layout.template.json) 为起点，并严格遵循正式 Schema：[ui-layout.schema.json](../templates/ui-layout.schema.json)（向后兼容 `1.1`，推荐新界面使用 `1.2` 扩展字段以同时服务**AI 精准生图**与**Cocos 精准搭建**）。
 
 ### 3.1 `widget` 对齐与 `anchor` 数学约束（相对直接父节点）
 - 默认 `anchor` 为 `[0.5, 0.5]`（可按需覆写，如进度条 `[0, 0.5]`）。当声明 `anchor: [ax, ay]` 时，节点锚点世界坐标为 `(rect.x + rect.width * ax, rect.y + rect.height * (1 - ay))`，`cocos.position` 必须等于子节点锚点与父节点锚点的差值（Y 向上）。

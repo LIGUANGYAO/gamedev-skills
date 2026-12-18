@@ -4,6 +4,7 @@
 
 ## 目录结构
 
+- `AGENTS.md`：OpenAI Codex 等支持 `AGENTS.md` 约定的 AI Coding Agent 自动读取入口（引导技能路由与 UI 美术规则）
 - `.agents/skills/`：80 个游戏开发 Skills（含主路由 `router`、多引擎技能、跨引擎学科、游戏类型与发行流程）
 - `.agents/rules/`：UI 美术生成与布局预审规则（[`ui-art-generation.md`](.agents/rules/ui-art-generation.md)）
 - `.agents/templates/`：UI 布局 JSON Schema、通用布局起手模板与美术风格总纲模板（详见 [`.agents/templates/README.md`](.agents/templates/README.md)）
@@ -63,3 +64,9 @@ python .agents/scripts/ui_layout_tool.py qa ui/<request-slug>/layout.json
 ```
 
 更多命令与模板说明请参阅 [`.agents/templates/README.md`](.agents/templates/README.md)。
+
+### 3. 多 Agent 兼容说明（Gemini / Antigravity & OpenAI Codex）
+
+本仓库同时兼容 **Gemini / Antigravity** 与 **OpenAI Codex**：
+- **Gemini / Antigravity**：自动发现 `.agents/skills/` 与 `.agents/rules/`。
+- **OpenAI Codex**：原生支持 `.agents/skills/`（支持 `$router` 等调用），并通过根目录 [`AGENTS.md`](AGENTS.md) 自动加载项目路由与 UI 规范；如需在其他本地项目全局复用，可将 `.agents/skills/` 复制或软链接到 `~/.agents/skills/`（或 `~/.codex/skills/`）。
